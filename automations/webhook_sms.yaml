@@ -19,9 +19,3 @@ action:
       title: "SMS od {{ trigger.json.phone }}"
       message: "{{ trigger.json.msg }}"
       notification_id: "sms-{{ trigger.json.tag }}"
-  # Opcjonalnie: powiadomienie push na telefon.
-  # Odkomentuj i ustaw nazwę swojego urządzenia mobilnego:
-  # - service: notify.mobile_app_twoj_telefon
-  #   data:
-  #     title: "SMS od {{ trigger.json.phone }}"
-  #     message: "{{ trigger.json.msg }}"

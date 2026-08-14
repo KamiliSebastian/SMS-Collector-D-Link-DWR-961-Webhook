@@ -1,0 +1,43 @@
+# Integracja Home Assistant → wysyłka SMS przez kolektor.
+#
+# Kolektor wystawia endpoint:
+#   POST http://ADRES_KOLEKTORA:8000/send
+#   {"phone": "+48123456789", "msg": "Treść"}
+#
+# 1) Dodaj do configuration.yaml:
+#
+#   rest_command:
+#     sms_send:
+#       url: "http://ADRES_KOLEKTORA:8000/send"
+#       method: POST
+#       payload: '{"phone": "{{ phone }}", "msg": "{{ msg }}"}'
+#       content_type: "application/json; charset=utf-8"
+#
+#    (jeśli ustawiłeś SEND_TOKENS, dodaj też nagłówek:
+#      headers:
+#        Authorization: "Bearer TWOJ_TOKEN")
+#
+# 2) Automatyzacja: po otrzymaniu webhooka (np. z innego systemu / HA)
+#    wysyła SMS na zadany numer.
+#
+# 3) Wywołanie z dowolnego miejsca w HA:
+#    service: rest_command.sms_send
+#    data:
+#      phone: "+48000000000"
+#      msg: "Treść wiadomości"
+#
+# ---------------------------------------------------------------------------
+
+alias: "Wyślij SMS z webhooka"
+description: "Gdy HA otrzyma webhook z treścią, wysyła SMS przez kolektor."
+mode: single
+trigger:
+  - platform: webhook
+    webhook_id: !secret sms_send_webhook_id
+condition: []
+action:
+  - service: rest_command.sms_send
+    data:
+      # numer można też pominąć, jeśli w .env ustawiono SEND_DEFAULT_PHONE
+      phone: "{{ trigger.json.phone | default('+48000000000') }}"
+      msg: "{{ trigger.json.msg }}"

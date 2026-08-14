@@ -1,0 +1,27 @@
+# Automatyzacja Home Assistant: powiadomienie o nowej wiadomości SMS z routera.
+#
+# Jak dodać:
+# 1. Ustawienia → Automatyzacje i sceny → Utwórz automatyzację.
+# 2. Kliknij "..." w prawym górnym rogu → Edytuj w YAML → wklej poniższą treść.
+# 3. Zapisz. HA wygeneruje webhook_id (sprawdź w kodzie automatyzacji).
+# 4. Wklej ten webhook_id do .env w polu HA_WEBHOOK_URL.
+
+alias: "SMS z routera - powiadomienie"
+description: "Tworzy trwale powiadomienie, gdy kolektor SMS wyśle webhook."
+mode: single
+trigger:
+  - platform: webhook
+    webhook_id: !secret sms_webhook_id
+condition: []
+action:
+  - service: persistent_notification.create
+    data:
+      title: "SMS od {{ trigger.json.phone }}"
+      message: "{{ trigger.json.msg }}"
+      notification_id: "sms-{{ trigger.json.tag }}"
+  # Opcjonalnie: powiadomienie push na telefon.
+  # Odkomentuj i ustaw nazwę swojego urządzenia mobilnego:
+  # - service: notify.mobile_app_twoj_telefon
+  #   data:
+  #     title: "SMS od {{ trigger.json.phone }}"
+  #     message: "{{ trigger.json.msg }}"

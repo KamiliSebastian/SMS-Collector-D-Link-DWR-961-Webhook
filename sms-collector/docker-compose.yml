@@ -1,0 +1,14 @@
+services:
+  sms-collector:
+    build: .
+    container_name: sms-collector
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /data
+      SEND_PORT: 8000
+    volumes:
+      - ./data:/data
+    ports:
+      - "${SEND_PORT:-8000}:8000"
